@@ -7,83 +7,162 @@
 <title>ShortEarn - Watch & Earn</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b0b10;color:white;font-family:Arial,sans-serif}
-.app{max-width:480px;margin:auto;min-height:100vh;background:#141720}
-header{padding:16px;display:flex;justify-content:space-between;align-items:center;background:#171923}
-.logo{font-size:22px;font-weight:bold}
-.points{background:#292c38;padding:9px 13px;border-radius:20px;color:#ffd83d}
-.page{padding-bottom:80px}
-.card{margin:14px;background:#1d202a;border-radius:18px;overflow:hidden}
-.video{height:400px;background:#252832;display:flex;align-items:center;justify-content:center}
-.video video{width:100%;height:100%;object-fit:cover}
-.info{padding:15px}
-.title{font-size:18px;font-weight:bold}
-.small{color:#aaa;margin-top:6px;font-size:13px}
-button{border:0;border-radius:12px;padding:12px 16px;font-weight:bold;cursor:pointer}
-.earn{background:#ffd83d;color:#111;margin-top:14px}
-.balance{margin:14px;padding:16px;background:#1d202a;border-radius:15px}
-.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:480px;width:100%;background:#191b24;padding:10px;display:flex;justify-content:space-around}
-.nav button{background:none;color:#bbb}
-.notice{margin:14px;padding:12px;background:#252833;border-radius:12px;color:#bbb;font-size:13px}
-.auth-links{display:flex;gap:10px;padding:14px}
-.auth-links a{flex:1;text-align:center;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold}
-.login{background:#ffd83d;color:#111}
-.signup{background:#292c38;color:white}
+body{margin:0;background:#101018;color:white;font-family:Arial,sans-serif}
+header{background:#191925;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:bold;color:#ffd83d}
+a{color:#ffd83d;text-decoration:none;margin-left:10px}
+.container{max-width:600px;margin:auto;padding:15px}
+h2{color:#ffd83d}
+.card{background:#1d1d2b;padding:15px;border-radius:14px;margin:15px 0}
+button{background:#ffd83d;color:#111;border:0;padding:12px 16px;border-radius:9px;font-weight:bold;margin:5px 0}
+input,textarea{width:100%;padding:12px;margin:8px 0;border:0;border-radius:8px;background:#303040;color:white}
+video{width:100%;max-height:400px;background:black;border-radius:12px}
+nav{position:sticky;bottom:0;background:#191925;padding:12px;display:flex;justify-content:space-around}
+nav button{font-size:12px}
+.small{color:#bbb;font-size:13px}
 </style>
 </head>
 <body>
-<div class="app">
 
 <header>
-  <div class="logo">▶ ShortEarn</div>
-  <div class="points">⭐ <span id="points">0</span></div>
+ <div class="logo">▶ ShortEarn</div>
+ <div><a href="Login.html">Login</a><a href="Signup.html">Signup</a></div>
 </header>
 
-<div class="auth-links">
-  <a class="login" href="Login.html">Login</a>
-  <a class="signup" href="Signup.html">Signup</a>
-</div>
+<div class="container">
 
-<div class="page">
-  <div class="balance">
-    <b>💰 Your Rewards</b>
-    <div style="font-size:28px;margin-top:8px">
-      <span id="balance">0</span> Points
-    </div>
+ <div class="card">
+  <h2>Welcome to ShortEarn!</h2>
+  <p>Short videos dekho aur points kamao.</p>
+  <h3>My Points: <span id="points">0</span></h3>
+  <p class="small">Demo points — abhi real cash nahi hain.</p>
+ </div>
+
+ <section id="home">
+  <h2>Video Feed</h2>
+  <div id="feed">
+   <div class="card">
+    <video controls playsinline>
+     <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+    </video>
+    <p>Sample Short Video</p>
+    <button onclick="earnPoints()">Demo: Watch & Earn 10 Points</button>
+   </div>
   </div>
+ </section>
 
+ <section id="upload" style="display:none">
   <div class="card">
-    <div class="video">
-      <video controls playsinline>
-        <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="info">
-      <div class="title">🌿 Nature Short Video</div>
-      <div class="small">Video dekho aur 10 points earn karo.</div>
-      <button class="earn" onclick="earnPoints()">Watch & Earn +10</button>
-    </div>
+   <h2>Upload Your Video</h2>
+   <input id="videoTitle" placeholder="Video ka naam likho">
+   <input id="videoFile" type="file" accept="video/*">
+   <button onclick="uploadVideo()">Upload Video</button>
+   <p class="small">Abhi video sirf is browser mein preview hoga. Cloud par upload nahi hoga.</p>
   </div>
+ </section>
 
-  <div class="notice">⚡ Har eligible video ke baad points add honge.</div>
+ <section id="studio" style="display:none">
+  <div class="card">
+   <h2>AI Video Studio</h2>
+   <textarea id="prompt" placeholder="Apni AI video ka idea likho..."></textarea>
+   <button onclick="makeAI()">Create AI Video</button>
+   <p id="aiMessage" class="small">AI video generation ke liye baad mein AI service connect karni hogi.</p>
+  </div>
+ </section>
+
+ <section id="rewards" style="display:none">
+  <div class="card">
+   <h2>My Rewards</h2>
+   <h3><span id="rewardPoints">0</span> Points</h3>
+   <p class="small">Rewards aur cash withdrawal abhi demo mode mein hain.</p>
+  </div>
+ </section>
+
+ <section id="profile" style="display:none">
+  <div class="card">
+   <h2>My Profile</h2>
+   <p>Welcome to ShortEarn</p>
+   <a href="Login.html">Login</a>
+   <a href="Signup.html">Create Account</a>
+  </div>
+ </section>
+
 </div>
 
-<div class="nav">
-  <button>🏠 Home</button>
-  <button>🎁 Rewards</button>
-  <button onclick="location.href='Login.html'">👤 Login</button>
-</div>
+<nav>
+ <button onclick="showPage('home')">Home</button>
+ <button onclick="showPage('upload')">Upload</button>
+ <button onclick="showPage('studio')">AI Studio</button>
+ <button onclick="showPage('rewards')">Rewards</button>
+ <button onclick="showPage('profile')">Profile</button>
+</nav>
 
-</div>
 <script>
-let balance=0;
-function earnPoints(){
-  balance+=10;
-  document.getElementById("balance").textContent=balance;
-  document.getElementById("points").textContent=balance;
-  alert("🎉 10 points added!");
+let points = Number(localStorage.getItem("shortEarnPoints") || 0);
+
+function updatePoints(){
+ document.getElementById("points").textContent=points;
+ document.getElementById("rewardPoints").textContent=points;
 }
+
+function earnPoints(){
+ points += 10;
+ localStorage.setItem("shortEarnPoints",points);
+ updatePoints();
+ alert("10 demo points added!");
+}
+
+function showPage(page){
+ ["home","upload","studio","rewards","profile"].forEach(id=>{
+  document.getElementById(id).style.display =
+   id===page ? "block" : "none";
+ });
+ window.scrollTo(0,0);
+}
+
+function uploadVideo(){
+ const file=document.getElementById("videoFile").files[0];
+ const title=document.getElementById("videoTitle").value || "My Video";
+
+ if(!file){
+  alert("Pehle video select karo");
+  return;
+ }
+
+ if(!file.type.startsWith("video/")){
+  alert("Video file select karo");
+  return;
+ }
+
+ const url=URL.createObjectURL(file);
+ const card=document.createElement("div");
+ card.className="card";
+
+ const heading=document.createElement("h3");
+ heading.textContent=title;
+
+ const video=document.createElement("video");
+ video.controls=true;
+ video.playsInline=true;
+ video.src=url;
+
+ card.appendChild(heading);
+ card.appendChild(video);
+ document.getElementById("feed").prepend(card);
+
+ alert("Video preview feed mein add ho gaya!");
+ document.getElementById("videoFile").value="";
+ document.getElementById("videoTitle").value="";
+ showPage("home");
+}
+
+function makeAI(){
+ document.getElementById("aiMessage").textContent =
+ "AI video banane ke liye AI API aur secure backend connect karna hoga.";
+}
+
+updatePoints();
 </script>
+
 </body>
 </html>
-
