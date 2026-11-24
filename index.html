@@ -5,162 +5,230 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ShortEarn - Watch & Earn</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101018;color:white;font-family:Arial,sans-serif}
-header{background:#191925;padding:16px;display:flex;justify-content:space-between;align-items:center}
+body{
+ margin:0;background:#0b0b10;color:white;
+ font-family:Arial,sans-serif;padding-bottom:75px
+}
+header{
+ background:#15151e;padding:16px;
+ display:flex;justify-content:space-between;
+ align-items:center;position:sticky;top:0;z-index:5
+}
 .logo{font-size:23px;font-weight:bold;color:#ffd83d}
-a{color:#ffd83d;text-decoration:none;margin-left:10px}
-.container{max-width:600px;margin:auto;padding:15px}
+a{color:#ffd83d;text-decoration:none}
+button{
+ background:#ffd83d;color:#111;border:0;
+ padding:11px 17px;border-radius:9px;
+ font-weight:bold;cursor:pointer
+}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#171720;display:flex;
+ justify-content:space-around;padding:12px 3px;
+ z-index:10
+}
+nav button{
+ background:transparent;color:white;
+ padding:8px 5px;font-size:12px
+}
+nav button.active{color:#ffd83d}
+.page{display:none;padding:16px}
+.page.active{display:block}
+.card{
+ background:#191923;border-radius:14px;
+ padding:15px;margin-bottom:15px
+}
+video{
+ width:100%;max-height:520px;
+ background:black;border-radius:12px
+}
+input{
+ width:100%;padding:13px;margin:8px 0;
+ border-radius:8px;border:1px solid #444;
+ background:#222;color:white
+}
 h2{color:#ffd83d}
-.card{background:#1d1d2b;padding:15px;border-radius:14px;margin:15px 0}
-button{background:#ffd83d;color:#111;border:0;padding:12px 16px;border-radius:9px;font-weight:bold;margin:5px 0}
-input,textarea{width:100%;padding:12px;margin:8px 0;border:0;border-radius:8px;background:#303040;color:white}
-video{width:100%;max-height:400px;background:black;border-radius:12px}
-nav{position:sticky;bottom:0;background:#191925;padding:12px;display:flex;justify-content:space-around}
-nav button{font-size:12px}
-.small{color:#bbb;font-size:13px}
+.small{color:#aaa;font-size:13px}
+#uploadStatus{margin-top:12px;color:#ffd83d}
+.progress{
+ width:100%;height:8px;background:#333;
+ border-radius:10px;overflow:hidden;margin-top:10px
+}
+#progressBar{height:100%;width:0%;background:#ffd83d}
 </style>
 </head>
+
 <body>
 
 <header>
- <div class="logo">▶ ShortEarn</div>
- <div><a href="Login.html">Login</a><a href="Signup.html">Signup</a></div>
+ <div class="logo">ShortEarn</div>
+ <div><a href="Login.html">Login</a> | <a href="Signup.html">Signup</a></div>
 </header>
 
-<div class="container">
+<section id="home" class="page active">
+ <h2>Short Videos</h2>
+ <p class="small">Watch short videos and enjoy!</p>
+ <div id="videoFeed"></div>
+</section>
 
+<section id="upload" class="page">
+ <h2>Upload Video</h2>
  <div class="card">
-  <h2>Welcome to ShortEarn!</h2>
-  <p>Short videos dekho aur points kamao.</p>
-  <h3>My Points: <span id="points">0</span></h3>
-  <p class="small">Demo points — abhi real cash nahi hain.</p>
+  <p>अपना वीडियो चुनें:</p>
+  <input type="file" id="videoFile" accept="video/*">
+  <button onclick="uploadVideo()">Upload Video</button>
+  <div class="progress"><div id="progressBar"></div></div>
+  <p id="uploadStatus"></p>
+  <p class="small">अपलोड होने के बाद वीडियो Home में दिखाई देगा।</p>
  </div>
+</section>
 
- <section id="home">
-  <h2>Video Feed</h2>
-  <div id="feed">
-   <div class="card">
-    <video controls playsinline>
-     <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-    </video>
-    <p>Sample Short Video</p>
-    <button onclick="earnPoints()">Demo: Watch & Earn 10 Points</button>
-   </div>
-  </div>
- </section>
+<section id="ai" class="page">
+ <h2>AI Studio</h2>
+ <div class="card">
+  <p>AI Video Creation Studio</p>
+  <p class="small">यह सुविधा अभी तैयार की जा रही है। फिलहाल AI वीडियो किसी बाहरी AI टूल से बनाकर Upload कर सकते हो।</p>
+ </div>
+</section>
 
- <section id="upload" style="display:none">
-  <div class="card">
-   <h2>Upload Your Video</h2>
-   <input id="videoTitle" placeholder="Video ka naam likho">
-   <input id="videoFile" type="file" accept="video/*">
-   <button onclick="uploadVideo()">Upload Video</button>
-   <p class="small">Abhi video sirf is browser mein preview hoga. Cloud par upload nahi hoga.</p>
-  </div>
- </section>
+<section id="rewards" class="page">
+ <h2>My Rewards</h2>
+ <div class="card">
+  <h3>My Points</h3>
+  <h1 id="points">0</h1>
+  <p class="small">ये अभी डेमो पॉइंट्स हैं, असली पैसे नहीं।</p>
+ </div>
+</section>
 
- <section id="studio" style="display:none">
-  <div class="card">
-   <h2>AI Video Studio</h2>
-   <textarea id="prompt" placeholder="Apni AI video ka idea likho..."></textarea>
-   <button onclick="makeAI()">Create AI Video</button>
-   <p id="aiMessage" class="small">AI video generation ke liye baad mein AI service connect karni hogi.</p>
-  </div>
- </section>
-
- <section id="rewards" style="display:none">
-  <div class="card">
-   <h2>My Rewards</h2>
-   <h3><span id="rewardPoints">0</span> Points</h3>
-   <p class="small">Rewards aur cash withdrawal abhi demo mode mein hain.</p>
-  </div>
- </section>
-
- <section id="profile" style="display:none">
-  <div class="card">
-   <h2>My Profile</h2>
-   <p>Welcome to ShortEarn</p>
-   <a href="Login.html">Login</a>
-   <a href="Signup.html">Create Account</a>
-  </div>
- </section>
-
-</div>
+<section id="profile" class="page">
+ <h2>My Profile</h2>
+ <div class="card">
+  <h3>ShortEarn User</h3>
+  <p>Welcome to ShortEarn!</p>
+  <p>My Points: <span id="profilePoints">0</span></p>
+  <a href="Login.html">Login</a>
+  <br><br>
+  <a href="Signup.html">Create Account</a>
+ </div>
+</section>
 
 <nav>
- <button onclick="showPage('home')">Home</button>
- <button onclick="showPage('upload')">Upload</button>
- <button onclick="showPage('studio')">AI Studio</button>
- <button onclick="showPage('rewards')">Rewards</button>
- <button onclick="showPage('profile')">Profile</button>
+ <button class="active" onclick="showPage('home',this)">Home</button>
+ <button onclick="showPage('upload',this)">Upload</button>
+ <button onclick="showPage('ai',this)">AI Studio</button>
+ <button onclick="showPage('rewards',this)">Rewards</button>
+ <button onclick="showPage('profile',this)">Profile</button>
 </nav>
 
 <script>
+const CLOUD_NAME = "hlpoqai2";
+const UPLOAD_PRESET = "Short eran upload";
+
+function showPage(page, button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
+let videos = JSON.parse(localStorage.getItem("shortEarnVideos") || "[]");
 let points = Number(localStorage.getItem("shortEarnPoints") || 0);
 
-function updatePoints(){
- document.getElementById("points").textContent=points;
- document.getElementById("rewardPoints").textContent=points;
-}
+function renderVideos(){
+ const feed = document.getElementById("videoFeed");
+ feed.innerHTML = "";
 
-function earnPoints(){
- points += 10;
- localStorage.setItem("shortEarnPoints",points);
- updatePoints();
- alert("10 demo points added!");
-}
+ if(videos.length === 0){
+  feed.innerHTML = '<div class="card">अभी कोई वीडियो नहीं है। Upload बटन से पहला वीडियो जोड़ें।</div>';
+  return;
+ }
 
-function showPage(page){
- ["home","upload","studio","rewards","profile"].forEach(id=>{
-  document.getElementById(id).style.display =
-   id===page ? "block" : "none";
+ videos.slice().reverse().forEach(video=>{
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const player = document.createElement("video");
+  player.src = video.url;
+  player.controls = true;
+  player.playsInline = true;
+  player.preload = "metadata";
+
+  const caption = document.createElement("p");
+  caption.textContent = video.name || "ShortEarn Video";
+
+  card.appendChild(player);
+  card.appendChild(caption);
+  feed.appendChild(card);
  });
- window.scrollTo(0,0);
 }
 
-function uploadVideo(){
- const file=document.getElementById("videoFile").files[0];
- const title=document.getElementById("videoTitle").value || "My Video";
+function updatePoints(){
+ document.getElementById("points").textContent = points;
+ document.getElementById("profilePoints").textContent = points;
+}
+
+async function uploadVideo(){
+ const fileInput = document.getElementById("videoFile");
+ const status = document.getElementById("uploadStatus");
+ const progressBar = document.getElementById("progressBar");
+ const file = fileInput.files[0];
 
  if(!file){
-  alert("Pehle video select karo");
+  status.textContent = "पहले वीडियो चुनें।";
   return;
  }
 
  if(!file.type.startsWith("video/")){
-  alert("Video file select karo");
+  status.textContent = "कृपया वीडियो फाइल चुनें।";
   return;
  }
 
- const url=URL.createObjectURL(file);
- const card=document.createElement("div");
- card.className="card";
+ if(file.size > 100 * 1024 * 1024){
+  status.textContent = "वीडियो 100 MB से छोटा होना चाहिए।";
+  return;
+ }
 
- const heading=document.createElement("h3");
- heading.textContent=title;
+ status.textContent = "वीडियो अपलोड हो रहा है, कृपया इंतजार करें...";
+ progressBar.style.width = "10%";
 
- const video=document.createElement("video");
- video.controls=true;
- video.playsInline=true;
- video.src=url;
+ const formData = new FormData();
+ formData.append("file", file);
+ formData.append("upload_preset", UPLOAD_PRESET);
 
- card.appendChild(heading);
- card.appendChild(video);
- document.getElementById("feed").prepend(card);
+ try{
+  const response = await fetch(
+   `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`,
+   {method:"POST",body:formData}
+  );
 
- alert("Video preview feed mein add ho gaya!");
- document.getElementById("videoFile").value="";
- document.getElementById("videoTitle").value="";
- showPage("home");
+  const result = await response.json();
+
+  if(!response.ok){
+   throw new Error(result.error?.message || "Upload failed");
+  }
+
+  videos.push({
+   url: result.secure_url,
+   name: file.name
+  });
+
+  localStorage.setItem("shortEarnVideos",JSON.stringify(videos));
+
+  progressBar.style.width = "100%";
+  status.textContent = "वीडियो सफलतापूर्वक अपलोड हो गया!";
+  fileInput.value = "";
+  renderVideos();
+
+ }catch(error){
+  status.textContent = "अपलोड नहीं हुआ: " + error.message;
+  progressBar.style.width = "0%";
+ }
 }
 
-function makeAI(){
- document.getElementById("aiMessage").textContent =
- "AI video banane ke liye AI API aur secure backend connect karna hoga.";
-}
-
+renderVideos();
 updatePoints();
 </script>
 
