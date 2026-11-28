@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function published(videoId) {
+      return get(/databases/$(database)/documents/videos/$(videoId)).data.status == 'published';
+    }
+
+    match /users/{uid} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'bio', 'photoURL', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 60
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 240
+        && request.resource.data.photoURL is string
+        && request.resource.data.updatedAt == request.time;
+
+      match /following/{targetUid} {
+        allow read: if isSelf(uid);
+        allow create: if isSelf(uid)
+          && targetUid != uid
+          && request.resource.data.keys().hasOnly(['targetUid', 'createdAt'])
+          && request.resource.data.targetUid == targetUid
+          && request.resource.data.createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(targetUid));
+        allow delete: if isSelf(uid);
+        allow update: if false;
+      }
+
+      match /pointTransactions/{transactionId} {
+        allow read: if isSelf(uid);
+        allow write: if false;
+      }
+    }
+
+    match /usernames/{username} {
+      allow read, write: if false;
+    }
+
+    match /usersPrivate/{uid} {
+      allow read: if isSelf(uid);
+      allow write: if false;
+    }
+
+    match /videos/{videoId} {
+      allow read: if resource.data.status == 'published'
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create, update, delete: if false;
+
+      match /likes/{uid} {
+        allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+        allow create: if isSelf(uid)
+          && request.resource.data.keys().hasOnly(['ownerUid', 'createdAt'])
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && published(videoId);
+        allow delete: if isSelf(uid) && published(videoId);
+        allow update: if false;
+      }
+
+      match /comments/{commentId} {
+        allow read: if published(videoId);
+        allow create: if signedIn()
+          && published(videoId)
+          && request.resource.data.keys().hasOnly(['ownerUid', 'ownerUsername', 'text', 'createdAt'])
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUsername == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.createdAt == request.time;
+        allow update: if signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 500;
+        allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      }
+
+      match /views/{uid} {
+        allow read: if isSelf(uid);
+        allow create: if isSelf(uid)
+          && request.resource.data.keys().hasOnly(['ownerUid', 'createdAt'])
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && published(videoId);
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

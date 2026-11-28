@@ -1,236 +1,121 @@
-
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ShortEarn - Watch & Earn</title>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#0b0b10;color:white;
- font-family:Arial,sans-serif;padding-bottom:75px
-}
-header{
- background:#15151e;padding:16px;
- display:flex;justify-content:space-between;
- align-items:center;position:sticky;top:0;z-index:5
-}
-.logo{font-size:23px;font-weight:bold;color:#ffd83d}
-a{color:#ffd83d;text-decoration:none}
-button{
- background:#ffd83d;color:#111;border:0;
- padding:11px 17px;border-radius:9px;
- font-weight:bold;cursor:pointer
-}
-nav{
- position:fixed;bottom:0;left:0;right:0;
- background:#171720;display:flex;
- justify-content:space-around;padding:12px 3px;
- z-index:10
-}
-nav button{
- background:transparent;color:white;
- padding:8px 5px;font-size:12px
-}
-nav button.active{color:#ffd83d}
-.page{display:none;padding:16px}
-.page.active{display:block}
-.card{
- background:#191923;border-radius:14px;
- padding:15px;margin-bottom:15px
-}
-video{
- width:100%;max-height:520px;
- background:black;border-radius:12px
-}
-input{
- width:100%;padding:13px;margin:8px 0;
- border-radius:8px;border:1px solid #444;
- background:#222;color:white
-}
-h2{color:#ffd83d}
-.small{color:#aaa;font-size:13px}
-#uploadStatus{margin-top:12px;color:#ffd83d}
-.progress{
- width:100%;height:8px;background:#333;
- border-radius:10px;overflow:hidden;margin-top:10px
-}
-#progressBar{height:100%;width:0%;background:#ffd83d}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a0b">
+  <meta name="description" content="ShortEarn — discover, share, and enjoy vertical video stories.">
+  <title>ShortEarn — Watch what moves you</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/app.css">
 </head>
-
 <body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="ShortEarn home"><span class="brand-mark" aria-hidden="true">S</span><span>short<span class="brand-light">earn</span></span></a>
+      <div class="topbar-center" role="tablist" aria-label="Video feed">
+        <button class="mode-tab is-active" role="tab" aria-selected="true" data-mode="feed">For you</button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="trending">Trending</button>
+        <button class="mode-tab explore-mode" role="tab" aria-selected="false" data-mode="explore">Explore</button>
+      </div>
+      <div class="topbar-actions">
+        <a class="login-link" href="Login.html" id="loginLink">Log in</a>
+        <button class="user-chip is-hidden" id="userChip" type="button" aria-label="Open your profile">
+          <span class="avatar avatar-small" id="headerAvatar">S</span>
+        </button>
+        <button class="upload-top-button" id="openUpload" type="button"><span class="plus-sign" aria-hidden="true">+</span><span>Upload</span></button>
+      </div>
+    </header>
 
-<header>
- <div class="logo">ShortEarn</div>
- <div><a href="Login.html">Login</a> | <a href="Signup.html">Signup</a></div>
-</header>
+    <main class="app-main">
+      <aside class="left-rail" aria-label="Primary navigation">
+        <nav class="rail-nav">
+          <button class="rail-link is-active" data-mode="feed" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>For you</span></button>
+          <button class="rail-link" data-mode="trending" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4.4 0 7-2.7 7-6.4 0-2.8-1.4-4.6-3.7-6.7.1 2.1-.8 3.4-1.8 4.1C14 8 11.7 4.4 7.2 2c.5 4.3-.7 6.2-2.4 8.6C3.7 12.3 3 13.8 3 15.6 3 19.4 6.1 22 12 22Z"/></svg><span>Trending</span></button>
+          <button class="rail-link" data-mode="explore" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M8.5 11h5M11 8.5v5"/></svg><span>Explore</span></button>
+          <button class="rail-link" id="railProfile" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></button>
+        </nav>
+        <div class="rail-note"><span class="live-dot"></span><span>Fresh stories,<br>every single day.</span></div>
+        <div class="rail-footer"><a href="Login.html">Join the community</a><span>© 2026 ShortEarn</span></div>
+      </aside>
 
-<section id="home" class="page active">
- <h2>Short Videos</h2>
- <p class="small">Watch short videos and enjoy!</p>
- <div id="videoFeed"></div>
-</section>
+      <section class="feed-column" aria-label="Short video feed">
+        <div class="feed-toolbar">
+          <div class="mobile-wordmark"><span class="brand-mark" aria-hidden="true">S</span> short<span class="brand-light">earn</span></div>
+          <div class="duration-filters" role="group" aria-label="Filter videos by duration">
+            <button class="duration-pill is-active" type="button" data-duration="all" aria-pressed="true">All</button>
+            <button class="duration-pill" type="button" data-duration="short" aria-pressed="false">Short <span>10–30s</span></button>
+            <button class="duration-pill" type="button" data-duration="medium" aria-pressed="false">Medium <span>30–60s</span></button>
+            <button class="duration-pill" type="button" data-duration="long" aria-pressed="false">Long <span>1–3m</span></button>
+          </div>
+        </div>
+        <div class="feed-stage">
+          <div class="feed-scroller" id="feedScroller" aria-label="Swipe vertically through videos" tabindex="0">
+            <div class="feed-state" id="feedState" role="status" aria-live="polite">
+              <span class="loader" aria-hidden="true"></span><span>Finding your next favorite…</span>
+            </div>
+            <div class="reel-list" id="reelList"></div>
+          </div>
+          <section class="explore-panel is-hidden" id="explorePanel" aria-labelledby="exploreHeading">
+            <div class="explore-heading"><div><p class="eyebrow">YOUR NEXT OBSESSION</p><h1 id="exploreHeading">Explore</h1></div><span class="explore-stamp" aria-hidden="true">SE<br>01</span></div>
+            <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span class="sr-only">Search creators by username</span><input id="creatorSearch" type="search" placeholder="Find a creator by username" autocomplete="off"></label>
+            <div class="explore-section"><div class="section-heading"><h2>Creators to know</h2><span class="section-kicker">THE PEOPLE</span></div><div class="creator-grid" id="creatorResults"><p class="muted-copy">Search a username to find creators.</p></div></div>
+            <div class="explore-section"><div class="section-heading"><h2>Pick your pace</h2><span class="section-kicker">THE LENGTH</span></div><div class="explore-duration-grid">
+              <button class="explore-duration" data-explore-duration="short" type="button"><span class="duration-number">01</span><strong>Quick spark</strong><span>10–30 seconds</span><span class="duration-arrow" aria-hidden="true">↗</span></button>
+              <button class="explore-duration" data-explore-duration="medium" type="button"><span class="duration-number">02</span><strong>Stay awhile</strong><span>30–60 seconds</span><span class="duration-arrow" aria-hidden="true">↗</span></button>
+              <button class="explore-duration" data-explore-duration="long" type="button"><span class="duration-number">03</span><strong>Take the scenic</strong><span>1–3 minutes</span><span class="duration-arrow" aria-hidden="true">↗</span></button>
+            </div></div>
+            <div class="explore-section"><div class="section-heading"><h2>Popular right now</h2><span class="section-kicker">THE FEED</span></div><div class="explore-video-grid" id="exploreVideos"><p class="muted-copy">Trending clips will show up here.</p></div></div>
+          </section>
+        </div>
+        <div class="feed-footer-hint"><span class="scroll-hint-icon" aria-hidden="true">↓</span><span>Scroll to keep discovering</span></div>
+      </section>
 
-<section id="upload" class="page">
- <h2>Upload Video</h2>
- <div class="card">
-  <p>अपना वीडियो चुनें:</p>
-  <input type="file" id="videoFile" accept="video/*">
-  <button onclick="uploadVideo()">Upload Video</button>
-  <div class="progress"><div id="progressBar"></div></div>
-  <p id="uploadStatus"></p>
-  <p class="small">अपलोड होने के बाद वीडियो Home में दिखाई देगा।</p>
- </div>
-</section>
+      <aside class="right-rail" aria-label="Your ShortEarn account">
+        <section class="welcome-card"><span class="eyebrow">A LITTLE MORE YOU</span><div class="welcome-avatar" id="welcomeAvatar">S</div><h2 id="welcomeTitle">Your people are here.</h2><p id="welcomeCopy">Find creators who make your day a little brighter.</p><button id="welcomeAction" class="text-action" type="button">Explore creators <span aria-hidden="true">↗</span></button></section>
+        <section class="points-card"><div class="points-heading"><span class="points-symbol" aria-hidden="true">✳</span><span>YOUR POINTS</span></div><strong id="pointsBalance">0</strong><p>Demo balance · no cash value</p></section>
+        <div class="right-rail-note"><span>MAKE SOMETHING<br>WORTH THE PAUSE.</span><span class="note-line"></span><span class="note-number">SE / 01</span></div>
+      </aside>
+    </main>
 
-<section id="ai" class="page">
- <h2>AI Studio</h2>
- <div class="card">
-  <p>AI Video Creation Studio</p>
-  <p class="small">यह सुविधा अभी तैयार की जा रही है। फिलहाल AI वीडियो किसी बाहरी AI टूल से बनाकर Upload कर सकते हो।</p>
- </div>
-</section>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="mobile-nav-button is-active" type="button" data-mode="feed" aria-label="For you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>For you</span></button>
+      <button class="mobile-nav-button" type="button" data-mode="trending" aria-label="Trending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4.4 0 7-2.7 7-6.4 0-2.8-1.4-4.6-3.7-6.7.1 2.1-.8 3.4-1.8 4.1C14 8 11.7 4.4 7.2 2c.5 4.3-.7 6.2-2.4 8.6C3.7 12.3 3 13.8 3 15.6 3 19.4 6.1 22 12 22Z"/></svg><span>Trending</span></button>
+      <button class="mobile-nav-button" id="mobileUpload" type="button" aria-label="Upload a video"><span class="mobile-upload-mark" aria-hidden="true">+</span><span>Upload</span></button>
+      <button class="mobile-nav-button" type="button" data-mode="explore" aria-label="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span>Explore</span></button>
+      <button class="mobile-nav-button" id="mobileProfile" type="button" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></button>
+    </nav>
+  </div>
 
-<section id="rewards" class="page">
- <h2>My Rewards</h2>
- <div class="card">
-  <h3>My Points</h3>
-  <h1 id="points">0</h1>
-  <p class="small">ये अभी डेमो पॉइंट्स हैं, असली पैसे नहीं।</p>
- </div>
-</section>
+  <dialog class="dialog-shell comments-dialog" id="commentsDialog" aria-labelledby="commentsTitle">
+    <div class="dialog-grabber" aria-hidden="true"></div><div class="dialog-header"><div><p class="eyebrow">THE CONVERSATION</p><h2 id="commentsTitle">Comments <span id="commentTotal"></span></h2></div><button class="icon-button close-dialog" type="button" aria-label="Close comments">×</button></div>
+    <div class="comments-list" id="commentsList" aria-live="polite"></div>
+    <form id="commentForm" class="comment-form"><label class="sr-only" for="commentInput">Write a comment</label><input id="commentInput" type="text" maxlength="500" placeholder="Add a thoughtful comment…" required><button type="submit" aria-label="Post comment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></form>
+  </dialog>
 
-<section id="profile" class="page">
- <h2>My Profile</h2>
- <div class="card">
-  <h3>ShortEarn User</h3>
-  <p>Welcome to ShortEarn!</p>
-  <p>My Points: <span id="profilePoints">0</span></p>
-  <a href="Login.html">Login</a>
-  <br><br>
-  <a href="Signup.html">Create Account</a>
- </div>
-</section>
+  <dialog class="dialog-shell upload-dialog" id="uploadDialog" aria-labelledby="uploadTitle">
+    <div class="dialog-grabber" aria-hidden="true"></div><div class="dialog-header"><div><p class="eyebrow">YOUR MOMENT, YOUR WAY</p><h2 id="uploadTitle">Create a reel</h2></div><button class="icon-button close-dialog" type="button" aria-label="Close upload">×</button></div>
+    <form id="uploadForm" class="upload-form">
+      <label class="upload-dropzone" for="videoFile"><span class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg></span><strong id="filePrompt">Choose a video</strong><span>Vertical works best · 10 sec to 3 min</span><span class="file-name" id="fileName">MP4, MOV, WebM · up to 100 MB</span><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v" required></label>
+      <label class="field-label" for="captionInput">Caption <span>OPTIONAL</span></label><textarea id="captionInput" maxlength="500" rows="3" placeholder="Give this moment a little context…"></textarea>
+      <div class="duration-note" id="durationNote" role="status">Choose a clip from 10 seconds to 3 minutes.</div>
+      <button class="primary-button" id="uploadSubmit" type="submit" disabled><span>Upload reel</span><span aria-hidden="true">↗</span></button>
+      <div class="upload-progress is-hidden" id="uploadProgress" aria-live="polite"><div class="progress-track"><span id="progressFill"></span></div><span id="uploadStatus">Preparing your upload…</span></div>
+    </form>
+  </dialog>
 
-<nav>
- <button class="active" onclick="showPage('home',this)">Home</button>
- <button onclick="showPage('upload',this)">Upload</button>
- <button onclick="showPage('ai',this)">AI Studio</button>
- <button onclick="showPage('rewards',this)">Rewards</button>
- <button onclick="showPage('profile',this)">Profile</button>
-</nav>
+  <dialog class="dialog-shell profile-dialog" id="profileDialog" aria-labelledby="profileName">
+    <div class="dialog-grabber" aria-hidden="true"></div><div class="dialog-header"><div><p class="eyebrow">THE CREATOR</p><span class="section-kicker" id="profileHandle"></span></div><button class="icon-button close-dialog" type="button" aria-label="Close profile">×</button></div>
+    <div class="profile-summary"><div class="profile-avatar" id="profileAvatar">S</div><div class="profile-title"><h2 id="profileName">Creator</h2><p id="profileBio">A little more about this creator.</p></div></div>
+    <div class="profile-stats"><div><strong id="profileVideoCount">0</strong><span>REELS</span></div><div><strong id="profileFollowerCount">0</strong><span>FOLLOWERS</span></div><div><strong id="profileFollowingCount">0</strong><span>FOLLOWING</span></div></div>
+    <button class="profile-follow primary-button" id="profileFollowButton" type="button">Follow creator</button>
+    <div class="profile-reels-heading"><h3>Recent reels</h3><span class="section-kicker">LATEST FIRST</span></div><div class="profile-reels-grid" id="profileReels"></div>
+  </dialog>
 
-<script>
-const CLOUD_NAME = "hlpoqai2";
-const UPLOAD_PRESET = "Short eran upload";
-
-function showPage(page, button){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(page).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
-}
-
-let videos = JSON.parse(localStorage.getItem("shortEarnVideos") || "[]");
-let points = Number(localStorage.getItem("shortEarnPoints") || 0);
-
-function renderVideos(){
- const feed = document.getElementById("videoFeed");
- feed.innerHTML = "";
-
- if(videos.length === 0){
-  feed.innerHTML = '<div class="card">अभी कोई वीडियो नहीं है। Upload बटन से पहला वीडियो जोड़ें।</div>';
-  return;
- }
-
- videos.slice().reverse().forEach(video=>{
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const player = document.createElement("video");
-  player.src = video.url;
-  player.controls = true;
-  player.playsInline = true;
-  player.preload = "metadata";
-
-  const caption = document.createElement("p");
-  caption.textContent = video.name || "ShortEarn Video";
-
-  card.appendChild(player);
-  card.appendChild(caption);
-  feed.appendChild(card);
- });
-}
-
-function updatePoints(){
- document.getElementById("points").textContent = points;
- document.getElementById("profilePoints").textContent = points;
-}
-
-async function uploadVideo(){
- const fileInput = document.getElementById("videoFile");
- const status = document.getElementById("uploadStatus");
- const progressBar = document.getElementById("progressBar");
- const file = fileInput.files[0];
-
- if(!file){
-  status.textContent = "पहले वीडियो चुनें।";
-  return;
- }
-
- if(!file.type.startsWith("video/")){
-  status.textContent = "कृपया वीडियो फाइल चुनें।";
-  return;
- }
-
- if(file.size > 100 * 1024 * 1024){
-  status.textContent = "वीडियो 100 MB से छोटा होना चाहिए।";
-  return;
- }
-
- status.textContent = "वीडियो अपलोड हो रहा है, कृपया इंतजार करें...";
- progressBar.style.width = "10%";
-
- const formData = new FormData();
- formData.append("file", file);
- formData.append("upload_preset", UPLOAD_PRESET);
-
- try{
-  const response = await fetch(
-   `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`,
-   {method:"POST",body:formData}
-  );
-
-  const result = await response.json();
-
-  if(!response.ok){
-   throw new Error(result.error?.message || "Upload failed");
-  }
-
-  videos.push({
-   url: result.secure_url,
-   name: file.name
-  });
-
-  localStorage.setItem("shortEarnVideos",JSON.stringify(videos));
-
-  progressBar.style.width = "100%";
-  status.textContent = "वीडियो सफलतापूर्वक अपलोड हो गया!";
-  fileInput.value = "";
-  renderVideos();
-
- }catch(error){
-  status.textContent = "अपलोड नहीं हुआ: " + error.message;
-  progressBar.style.width = "0%";
- }
-}
-
-renderVideos();
-updatePoints();
-</script>
-
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./scripts/runtime-config.js"></script>
+  <script type="module" src="./scripts/app.js"></script>
 </body>
 </html>

@@ -1,71 +1,80 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ShortEarn Signup</title>
-<style>
-body{background:#0b0b10;color:white;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}
-.box{background:#1d202a;padding:25px;border-radius:15px;width:85%;max-width:350px}
-input,button{box-sizing:border-box;width:100%;padding:12px;margin-top:12px;border-radius:8px;font-size:16px}
-input{background:#292c38;color:white;border:1px solid #444}
-button{background:#ffd83d;color:#111;border:0;font-weight:bold}
-a{color:#ffd83d}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a0b">
+  <title>Create an account — ShortEarn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--ink:#090a0b;--panel:#111413;--line:#2a302b;--paper:#f4f5ef;--muted:#919a92;--lime:#d8ff68;--body:'DM Sans',Arial,sans-serif;--display:'Space Grotesk',Arial,sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 72% 16%,#1f2b21 0,transparent 34%),var(--ink);color:var(--paper);font-family:var(--body)}a{color:inherit;text-decoration:none}button,input{font:inherit}.auth-card{width:min(100%,430px);padding:clamp(24px,6vw,42px);border:1px solid var(--line);border-radius:22px;background:rgba(17,20,19,.93);box-shadow:0 30px 90px #0007}.brand{display:flex;align-items:center;gap:10px;font:700 19px var(--display);letter-spacing:-.7px}.brand-mark{width:29px;height:29px;display:grid;place-items:center;border-radius:10px 10px 10px 3px;background:var(--lime);color:#171a0c;font:700 18px var(--display);transform:rotate(-5deg)}.brand-light{color:#a5aaa7;font-weight:500}.eyebrow{margin:34px 0 8px;color:#95a091;font-size:9px;font-weight:700;letter-spacing:1.3px}.auth-card h1{margin:0;font:600 clamp(27px,7vw,35px)/1.1 var(--display);letter-spacing:-1.5px}.intro{margin:10px 0 24px;color:var(--muted);font-size:12px;line-height:1.6}.field{display:flex;flex-direction:column;gap:7px;margin-top:14px}.field label{color:#c6cec6;font-size:10px;font-weight:600}.field input{width:100%;height:45px;border:1px solid var(--line);border-radius:10px;background:#0c0f0d;padding:0 13px;color:var(--paper);font-size:12px}.field input::placeholder{color:#707970}.auth-button{width:100%;height:45px;margin-top:21px;border:0;border-radius:10px;background:var(--lime);color:#171d10;font-size:12px;font-weight:700;cursor:pointer}.auth-button:disabled{opacity:.55;cursor:wait}.auth-message{min-height:19px;margin:13px 0 0;color:#c2d5a1;font-size:10px;line-height:1.5}.auth-message.is-error{color:#ff9fa5}.auth-bottom{margin:21px 0 0;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;text-align:center}.auth-bottom a{color:var(--lime);font-weight:700}.back-home{display:block;margin-top:17px;color:#858d86;font-size:10px;text-align:center}.back-home:hover{color:var(--paper)}
+  </style>
 </head>
 <body>
-<div class="box">
-<h2>Create ShortEarn Account</h2>
-<form id="signupForm">
-<input id="name" type="text" placeholder="Your name" required>
-<input id="email" type="email" placeholder="Email address" required>
-<input id="password" type="password" placeholder="Password (6+ characters)" minlength="6" required>
-<button type="submit">Sign Up</button>
-<p id="message"></p>
-</form>
-<p>Already have an account? <a href="Login.html">Login</a></p>
-<a href="index.html">Back to Home</a>
-</div>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,createUserWithEmailAndPassword,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  <main class="auth-card">
+    <a class="brand" href="index.html" aria-label="ShortEarn home"><span class="brand-mark" aria-hidden="true">S</span><span>short<span class="brand-light">earn</span></span></a>
+    <p class="eyebrow">A NEW CORNER OF THE INTERNET</p>
+    <h1>Make yourself at home.</h1>
+    <p class="intro">Create your creator profile and find the reels worth your time.</p>
+    <form id="signupForm">
+      <div class="field"><label for="name">Your name</label><input id="name" type="text" autocomplete="name" maxlength="60" placeholder="What should we call you?" required></div>
+      <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required></div>
+      <button id="submitButton" class="auth-button" type="submit">Create account <span aria-hidden="true">↗</span></button>
+    </form>
+    <p id="message" class="auth-message" role="status" aria-live="polite"></p>
+    <p class="auth-bottom">Already part of the community? <a href="Login.html">Log in</a></p>
+    <a class="back-home" href="index.html">← Back to the feed</a>
+  </main>
+  <script src="./scripts/runtime-config.js"></script>
+  <script type="module">
+    import { auth, functions } from "./scripts/firebase.js";
+    import { createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDxoTZSiV-fvtDJCTs-8dMjP7brXdeYodg",
-  authDomain: "short-eran-8855a.firebaseapp.com",
-  projectId: "short-eran-8855a",
-  storageBucket: "short-eran-8855a.firebasestorage.app",
-  messagingSenderId: "809304027508",
-  appId: "1:809304027508:web:0d47eb0405d5632edefc21",
-  measurementId: "G-3SHXVVMX1T"
-};
-const message=document.getElementById("message");
-const form=document.getElementById("signupForm");
+    const form = document.querySelector("#signupForm");
+    const message = document.querySelector("#message");
+    const submitButton = document.querySelector("#submitButton");
+    const showMessage = (text, isError = false) => {
+      message.textContent = text;
+      message.classList.toggle("is-error", isError);
+    };
+    const friendlyError = (error) => ({
+      "auth/email-already-in-use": "That email already has an account. Try logging in instead.",
+      "auth/invalid-email": "Enter a valid email address.",
+      "auth/weak-password": "Use a stronger password with at least 6 characters.",
+      "auth/too-many-requests": "Too many attempts. Wait a moment, then try again.",
+      "auth/network-request-failed": "Connection issue. Check your internet and retry.",
+    })[error.code] || "We could not create your account. Check your details and try again.";
 
-try {
-  const app=initializeApp(firebaseConfig);
-  const auth=getAuth(app);
-  form.addEventListener("submit",async e=>{
-    e.preventDefault();
-    message.textContent="Creating account...";
-    try {
-      const credential=await createUserWithEmailAndPassword(
-        auth,
-        document.getElementById("email").value.trim(),
-        document.getElementById("password").value
-      );
-      await updateProfile(credential.user,{
-        displayName:document.getElementById("name").value.trim()
-      });
-      message.textContent="Account created! You can now log in.";
-    } catch(error) {
-      message.textContent=error.message;
-    }
-  });
-} catch(error) {
-  message.textContent="Firebase configuration needs to be completed.";
-}
-</script>
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submitButton.disabled = true;
+      showMessage("Creating your account…");
+      try {
+        const displayName = document.querySelector("#name").value.trim();
+        const credential = await createUserWithEmailAndPassword(
+          auth,
+          document.querySelector("#email").value.trim(),
+          document.querySelector("#password").value,
+        );
+        await updateProfile(credential.user, { displayName });
+        try {
+          await httpsCallable(functions, "ensureUserProfile")({ displayName });
+          window.location.href = "index.html";
+          return;
+        } catch (profileError) {
+          console.warn("[ShortEarn] Firestore profile setup is pending", profileError);
+          showMessage("Your Firebase Auth account is created. Firestore and Functions setup is needed before your creator profile can load.", true);
+        }
+      } catch (error) {
+        showMessage(friendlyError(error), true);
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
