@@ -1,111 +1,171 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login - ShortEarn</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShortEarn Login</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #090a0b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0b0b10;
       color: white;
       font-family: Arial, sans-serif;
       padding: 20px;
     }
     .card {
       width: 100%;
-      max-width: 400px;
-      padding: 30px;
-      background: #111413;
-      border: 1px solid #333;
-      border-radius: 18px;
+      max-width: 380px;
+      background: #171923;
+      padding: 28px;
+      border-radius: 16px;
     }
-    h1 { margin-bottom: 25px; }
-    label { display: block; margin: 15px 0 7px; }
+    h2 { text-align: center; }
     input {
       width: 100%;
       padding: 14px;
-      border: 1px solid #444;
+      margin: 10px 0;
+      border: 1px solid #393d4b;
       border-radius: 8px;
-      background: #090a0b;
+      background: #292c38;
       color: white;
+      font-size: 16px;
     }
     button {
       width: 100%;
       padding: 14px;
-      margin-top: 22px;
+      margin-top: 12px;
       border: 0;
       border-radius: 8px;
-      background: #d8ff68;
+      background: #ffd83d;
+      color: #111;
+      font-size: 16px;
       font-weight: bold;
+      cursor: pointer;
     }
-    #message { overflow-wrap: anywhere; }
-    a { color: #d8ff68; }
+    a {
+      color: #ffd83d;
+      text-decoration: none;
+    }
+    .links {
+      text-align: center;
+      margin-top: 18px;
+      line-height: 2;
+    }
+    #message {
+      margin-top: 14px;
+      text-align: center;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
-  <main class="card">
-    <h2>ShortEarn</h2>
-    <h1>Login</h1>
 
-    <form id="loginForm">
-      <label for="email">Gmail</label>
-      <input id="email" type="email" required placeholder="Enter Gmail">
+<div class="card">
+  <h2>ShortEarn Login</h2>
 
-      <label for="password">Password</label>
-      <input id="password" type="password" required placeholder="Enter Password">
+  <form id="loginForm">
+    <input
+      type="email"
+      id="email"
+      placeholder="Enter your Gmail"
+      autocomplete="email"
+      required
+    >
 
-      <button id="submitButton" type="submit">Login</button>
-    </form>
+    <input
+      type="password"
+      id="password"
+      placeholder="Enter password"
+      autocomplete="current-password"
+      required
+    >
 
-    <p id="message"></p>
-    <p>New user? <a href="Signup.html">Create Account</a></p>
-    <p><a href="index.html">Back to Home</a></p>
-  </main>
+    <button type="submit" id="loginButton">Login</button>
+  </form>
 
-  <script src="./scripts/runtime-config.js"></script>
+  <div class="links">
+    <a href="#" id="forgotPassword">Forgot Password?</a>
+    <br>
+    <a href="Signup.html">Create Account</a>
+  </div>
 
-  <script type="module">
-    import { auth } from "./scripts/firebase.js";
-    import {
-      signInWithEmailAndPassword
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  <p id="message" role="status"></p>
+</div>
 
-    const form = document.getElementById("loginForm");
-    const email = document.getElementById("email");
-    const password = document.getElementById("password");
-    const message = document.getElementById("message");
-    const button = document.getElementById("submitButton");
+<script src="./scripts/runtime-config.js"></script>
 
-    form.addEventListener("submit", async (event) => {
-      button.disabled = true;
-      message.textContent = "Please wait...";
+<script type="module">
+  import { auth } from "./scripts/firebase.js";
+  import {
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-      try {
-        await signInWithEmailAndPassword(
-          auth,
-          email.value.trim(),
-          password.value
-        );
+  const form = document.getElementById("loginForm");
+  const emailInput = document.getElementById("email");
+  const passwordInput = document.getElementById("password");
+  const button = document.getElementById("loginButton");
+  const message = document.getElementById("message");
+  const forgot = document.getElementById("forgotPassword");
 
-        message.textContent = "Login successful!";
-        window.location.replace("index.html");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-      } catch (error) {
-        console.error(error);
-        message.textContent =
-          error.code === "auth/invalid-credential"
-            ? "Gmail or password is incorrect."
-            : error.message;
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
 
-      } finally {
-        button.disabled = false;
-      }
-    });
-  </script>
+    button.disabled = true;
+    message.textContent = "Logging in...";
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      message.textContent = "Login successful!";
+      window.location.replace("./index.html");
+    } catch (error) {
+      const errors = {
+        "auth/invalid-email": "Gmail address is incorrect.",
+        "auth/invalid-credential": "Gmail or password is incorrect.",
+        "auth/user-not-found": "This account does not exist.",
+        "auth/wrong-password": "Password is incorrect.",
+        "auth/too-many-requests": "Too many attempts. Try later.",
+        "auth/network-request-failed": "Check your internet connection."
+      };
+
+      message.textContent =
+        errors[error.code] || "Login failed: " + error.message;
+
+      button.disabled = false;
+    }
+  });
+
+  forgot.addEventListener("click", async (event) => {
+    event.preventDefault();
+
+    const email = emailInput.value.trim();
+
+    if (!email) {
+      message.textContent = "Please enter your Gmail first.";
+      emailInput.focus();
+      return;
+    }
+
+    message.textContent = "Sending password reset email...";
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      message.textContent = "Password reset email sent. Check your Gmail inbox and spam folder.";
+    } catch (error) {
+      message.textContent = "Reset failed: " + error.message;
+    }
+  });
+</script>
+
 </body>
 </html>
