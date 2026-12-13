@@ -100,6 +100,26 @@
 </div>
 
 <script src="./scripts/runtime-config.js"></script>
+<script>
+  (() => {
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    if (!form || !message) return;
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      message.textContent = "Please wait…";
+    }, true);
+    window.addEventListener("error", (event) => {
+      message.textContent = "Login script could not load. Check your internet connection and refresh. " +
+        (event.message || "");
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      const reason = event.reason;
+      message.textContent = "Login setup error: " +
+        (reason && reason.message ? reason.message : String(reason || "Unknown error"));
+    });
+  })();
+</script>
 
 <script type="module">
   import { auth } from "./scripts/firebase.js";

@@ -29,10 +29,30 @@
     <a class="back-home" href="index.html">← Back to the feed</a>
   </main>
   <script src="./scripts/runtime-config.js"></script>
+<script>
+  (() => {
+    const form = document.getElementById("signupForm");
+    const message = document.getElementById("message");
+    if (!form || !message) return;
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      message.textContent = "Please wait…";
+    }, true);
+    window.addEventListener("error", (event) => {
+      message.textContent = "Signup script could not load. Check your internet connection and refresh. " +
+        (event.message || "");
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      const reason = event.reason;
+      message.textContent = "Signup setup error: " +
+        (reason && reason.message ? reason.message : String(reason || "Unknown error"));
+    });
+  })();
+</script>
   <script type="module">
-    import { auth, functions } from "./scripts/firebase.js";
+    import { auth, db } from "./scripts/firebase.js";
     import { createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+    import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const form = document.querySelector("#signupForm");
     const message = document.querySelector("#message");
@@ -47,11 +67,13 @@
       "auth/weak-password": "Use a stronger password with at least 6 characters.",
       "auth/too-many-requests": "Too many attempts. Wait a moment, then try again.",
       "auth/network-request-failed": "Connection issue. Check your internet and retry.",
+      "permission-denied": "Your account was created, but Firestore rules do not allow profile creation yet. Deploy the included Firestore rules and sign in again.",
     })[error.code] || "We could not create your account. Check your details and try again.";
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       submitButton.disabled = true;
+      let accountCreated = false;
       showMessage("Creating your account…");
       try {
         const displayName = document.querySelector("#name").value.trim();
@@ -60,17 +82,27 @@
           document.querySelector("#email").value.trim(),
           document.querySelector("#password").value,
         );
+        accountCreated = true;
         await updateProfile(credential.user, { displayName });
-        try {
-          await httpsCallable(functions, "ensureUserProfile")({ displayName });
-          window.location.href = "index.html";
-          return;
-        } catch (profileError) {
-          console.warn("[ShortEarn] Firestore profile setup is pending", profileError);
-          showMessage("Your Firebase Auth account is created. Firestore and Functions setup is needed before your creator profile can load.", true);
-        }
+        const username = `creator-${credential.user.uid.slice(0, 8)}`;
+        await setDoc(doc(db, "users", credential.user.uid), {
+          displayName,
+          username,
+          bio: "",
+          photoURL: credential.user.photoURL || "",
+          followerCount: 0,
+          followingCount: 0,
+          videoCount: 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        window.location.replace("index.html");
       } catch (error) {
-        showMessage(friendlyError(error), true);
+        if (accountCreated) {
+          showMessage("Your account was created, but profile setup did not finish. Try logging in. " + (error.message || ""), true);
+        } else {
+          showMessage(friendlyError(error), true);
+        }
       } finally {
         submitButton.disabled = false;
       }
