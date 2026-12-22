@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortEarn Firebase Test</title>
+<style>
+body{background:#0b0b10;color:white;font-family:Arial;padding:20px}
+.card{max-width:400px;margin:30px auto;background:#171923;padding:22px;border-radius:15px}
+input,button{width:100%;padding:13px;margin-top:12px;border:0;border-radius:8px;box-sizing:border-box}
+input{background:#292c38;color:white}
+button{background:#ffd83d;font-weight:bold}
+#message{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>ShortEarn Account Test</h2>
+<input id="name" placeholder="Your name">
+<input id="email" type="email" placeholder="Your Gmail">
+<input id="password" type="password" placeholder="Password (minimum 6 characters)">
+<button id="signup">Create Account</button>
+<button id="login">Login</button>
+<button id="logout">Logout</button>
+<p id="message">Firebase checking...</p>
+<p id="user"></p>
+</div>
+
+<script src="./runtime-config.js"></script>
+
+<script type="module">
+import {auth} from "./scripts/firebase.js";
+import {
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+updateProfile,
+signOut,
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const $ = id => document.getElementById(id);
+const message = $("message");
+
+function show(text){
+ message.textContent = text;
+}
+
+function errorText(error){
+ const errors = {
+ "auth/email-already-in-use":"This Gmail already has an account.",
+ "auth/invalid-email":"Gmail address is invalid.",
+ "auth/weak-password":"Password must be at least 6 characters.",
+ "auth/invalid-credential":"Gmail or password is incorrect.",
+ "auth/network-request-failed":"Check your internet connection.",
+ "auth/too-many-requests":"Too many attempts. Try later.",
+ "auth/operation-not-allowed":"Enable Email/Password in Firebase Authentication."
+ };
+ return errors[error.code] || error.code + ": " + error.message;
+}
+
+$("signup").onclick = async () => {
+ const name = $("name").value.trim();
+ const email = $("email").value.trim();
+ const password = $("password").value;
+
+ if(!name || !email || !password){
+  show("Enter name, Gmail and password.");
+  return;
+ }
+
+ $("signup").disabled = true;
+ show("Creating account...");
+
+ try{
+  const result = await createUserWithEmailAndPassword(auth,email,password);
+  await updateProfile(result.user,{displayName:name});
+  show("SUCCESS: Firebase account created!");
+ }catch(error){
+  show("SIGNUP ERROR: " + errorText(error));
+ }finally{
+  $("signup").disabled = false;
+ }
+};
+
+$("login").onclick = async () => {
+ const email = $("email").value.trim();
+ const password = $("password").value;
+
+ if(!email || !password){
+  show("Enter Gmail and password.");
+  return;
+ }
+
+ $("login").disabled = true;
+ show("Logging in...");
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+  show("SUCCESS: Firebase login successful!");
+ }catch(error){
+  show("LOGIN ERROR: " + errorText(error));
+ }finally{
+  $("login").disabled = false;
+ }
+};
+
+$("logout").onclick = async () => {
+ try{
+  await signOut(auth);
+  show("Logged out successfully.");
+ }catch(error){
+  show(errorText(error));
+ }
+};
+
+onAuthStateChanged(auth,user=>{
+ $("user").textContent = user
+  ? "Logged in: " + user.email
+  : "No user logged in.";
+});
+
+show("Firebase connected. Ready to test.");
+</script>
+</body>
+</html>
