@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortEarn Debug Check</title>
+<style>
+body{background:#10131c;color:white;font-family:Arial;padding:20px}
+h2{color:#ffd83d}
+button{background:#ffd83d;padding:12px;border:0;border-radius:8px;font-weight:bold}
+.item{background:#222938;padding:12px;margin:10px 0;border-radius:8px}
+.ok{color:#65e69a}.bad{color:#ff7777}
+</style>
+</head>
+<body>
+<h2>ShortEarn Website Check</h2>
+<p>यह पेज वेबसाइट की जरूरी फाइलें जाँचेगा।</p>
+<button onclick="runCheck()">जाँच शुरू करें</button>
+<div id="results"></div>
+<script>
+const results=document.getElementById("results");
+
+function show(name,ok,detail){
+ const d=document.createElement("div");
+ d.className="item";
+ d.innerHTML="<b>"+name+"</b><p class='"+(ok?"ok":"bad")+"'>"+
+ (ok?"PASS":"CHECK")+" — "+detail+"</p>";
+ results.appendChild(d);
+}
+
+async function runCheck(){
+ results.innerHTML="";
+ const files=[
+ "scripts/firebase.js",
+ "scripts/runtime-config.js",
+ "scripts/app.js",
+ "styles/app.css",
+ "Login.html",
+ "Signup.html"
+ ];
+
+ for(const file of files){
+  try{
+   const r=await fetch("./"+file,{cache:"no-store"});
+   show(file,r.ok,r.ok?"File मिल गई":"HTTP "+r.status);
+  }catch(e){
+   show(file,false,e.message);
+  }
+ }
+
+ try{
+  const r=await fetch("./scripts/runtime-config.js",{cache:"no-store"});
+  if(r.ok){
+   const t=await r.text();
+   show("Firebase configuration",t.includes("SHORTEARN_FIREBASE_CONFIG"),
+   t.includes("SHORTEARN_FIREBASE_CONFIG")?
+   "Configuration variable मौजूद है":"Variable नहीं मिला");
+  }
+ }catch(e){
+  show("Firebase configuration",false,e.message);
+ }
+}
+window.addEventListener("error",e=>{
+ show("JavaScript error",false,e.message);
+});
+</script>
+</body>
+</html>
+
