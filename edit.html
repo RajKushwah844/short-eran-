@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortEarn Video Editor</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090a0b;color:#f4f5ef;font-family:Arial,sans-serif;padding:16px;max-width:480px;margin-inline:auto}
+a{color:#d8ff68}
+h1{font-size:22px;margin:8px 0}
+label{display:block;margin:14px 0 6px;font-size:14px}
+input,select,button,.save{width:100%;font-size:16px;padding:11px;border-radius:10px;border:1px solid #2a302b;background:#111413;color:#f4f5ef}
+input[type=range]{padding:0}
+input[type=checkbox]{width:auto;margin-right:8px}
+canvas{display:block;max-width:100%;max-height:60vh;margin:12px auto;background:#000;border-radius:12px}
+button,.save{background:#d8ff68;color:#171d10;font-weight:bold;margin-top:14px;text-align:center}
+.save{display:block;text-decoration:none}
+button:disabled{opacity:.5}
+[hidden]{display:none!important}
+#msg{color:#c2d5a1;min-height:20px}
+video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+</style>
+</head>
+<body>
+<a href="/">← वेबसाइट पर वापस</a>
+<button id="lang" type="button">English</button>
+<h1>🎬 वीडियो बनाओ</h1>
+<button id="help" type="button">🔊 सुनिए: क्या करना है</button>
+<label for="file">1. 📁 वीडियो चुनिए</label>
+<input id="file" type="file" accept="video/*">
+<video id="video" playsinline preload="auto"></video>
+<div id="tools" hidden>
+  <canvas id="canvas"></canvas>
+  <button id="play" type="button">▶ देखो</button>
+  <label for="start">2. ✂️ शुरू: <b id="startText"></b></label>
+  <input id="start" type="range" min="0" step="0.1">
+  <label for="end">✂️ ख़त्म: <b id="endText"></b></label>
+  <input id="end" type="range" min="0" step="0.1">
+  <label for="text">3. ✍️ वीडियो पर लिखिए</label>
+  <input id="text" maxlength="60" placeholder="अपनी बात">
+  <button id="speak" type="button">🎤 बोलकर लिखो</button>
+  <label for="pos">लिखावट कहाँ</label>
+  <select id="pos"><option value="0.12">ऊपर</option><option value="0.5">बीच</option><option value="0.85" selected>नीचे</option></select>
+  <label for="filter">4. 🎨 रंग</label>
+  <select id="filter">
+    <option value="none">कोई नहीं</option>
+    <option value="grayscale(1)">काला-सफ़ेद</option>
+    <option value="sepia(.8)">पुराना</option>
+    <option value="brightness(1.25)">रोशन</option>
+    <option value="contrast(1.3) saturate(1.3)">चटक रंग</option>
+  </select>
+  <label for="music">5. 🎵 गाना (ज़रूरी नहीं)</label>
+  <input id="music" type="file" accept="audio/*">
+  <label><input id="mute" type="checkbox">🔇 वीडियो की असली आवाज़ बंद करें</label>
+  <button id="make" type="button">✅ वीडियो बनाओ</button>
+</div>
+<p id="msg" role="status"></p>
+<a id="save" class="save" hidden>⬇️ वीडियो सेव करो</a>
+<script>
+const $ = (id) => document.getElementById(id);
+const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d"), msg = $("msg");
+const music = new Audio();
+music.loop = true;
+let audio, videoGain, recorderOut, recorder, playing = false, cancelled = false, ready = false;
+
+function draw() {
+  ctx.filter = $("filter").value;
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  ctx.filter = "none";
+  const text = $("text").value.trim();
+  if (!text) return;
+  let size = Math.round(canvas.width * 0.08);
+  ctx.font = `bold ${size}px Arial`;
+  const width = ctx.measureText(text).width;
+  if (width > canvas.width * 0.92) ctx.font = `bold ${Math.floor(size * canvas.width * 0.92 / width)}px Arial`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = size * 0.15;
+  ctx.strokeStyle = "#000";
+  ctx.fillStyle = "#fff";
+  const y = canvas.height * Number($("pos").value);
+  ctx.strokeText(text, canvas.width / 2, y);
+  ctx.fillText(text, canvas.width / 2, y);
+}
+
+function setupAudio() {
+  if (!audio) {
+    audio = new AudioContext();
+    recorderOut = audio.createMediaStreamDestination();
+    videoGain = audio.createGain();
+    audio.createMediaElementSource(video).connect(videoGain);
+    const musicSource = audio.createMediaElementSource(music);
+    [videoGain, musicSource].forEach((node) => { node.connect(audio.destination); node.connect(recorderOut); });
+  }
+  videoGain.gain.value = $("mute").checked ? 0 : 1;
+  return audio.resume();
+}
+
+function stop() {
+  playing = false;
+  video.pause();
+  music.pause();
+  if (recorder && recorder.state !== "inactive") recorder.stop();
+  $("play").textContent = "▶ देखो";
+  $("make").disabled = false;
+}
+
+function seek(time) {
+  return new Promise((resolve) => {
+    if (Math.abs(video.currentTime - time) < 0.01) return resolve();
+    video.addEventListener("seeked", resolve, { once: true });
+    video.currentTime = time;
+  });
+}
+
+function loop() {
+  if (!playing) return;
+  draw();
+  if (video.currentTime >= Number($("end").value) || video.ended) return stop();
+  requestAnimationFrame(loop);
+}
+
+async function start() {
+  await seek(Number($("start").value));
+  draw();
+  if (music.src) music.currentTime = 0;
+  await video.play();
+  if (music.src) await music.play();
+  playing = true;
+  loop();
+}
+
+function labels() {
+  $("startText").textContent = Number($("start").value).toFixed(1) + " सेकंड";
+  $("endText").textContent = Number($("end").value).toFixed(1) + " सेकंड";
+}
+
+$("file").onchange = () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  stop();
+  ready = false;
+  $("tools").hidden = true;
+  $("save").hidden = true;
+  msg.textContent = "वीडियो खुल रही है…";
+  video.src = URL.createObjectURL(file);
+  video.load();
+};
+
+video.onloadeddata = async () => {
+  if (ready) return;
+  if (!Number.isFinite(video.duration) || !video.videoWidth) {
+    msg.textContent = say("ये वीडियो नहीं चलेगी। दूसरी वीडियो चुनिए।");
+    return;
+  }
+  ready = true;
+  const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+  canvas.width = Math.round(video.videoWidth * scale / 2) * 2;
+  canvas.height = Math.round(video.videoHeight * scale / 2) * 2;
+  for (const id of ["start", "end"]) $(id).max = video.duration;
+  $("start").value = 0;
+  $("end").value = video.duration;
+  labels();
+  $("tools").hidden = false;
+  msg.textContent = "";
+  await seek(Math.min(0.1, video.duration));
+  draw();
+};
+video.onerror = () => { msg.textContent = say("ये वीडियो नहीं चलेगी। दूसरी वीडियो चुनिए।"); };
+
+for (const id of ["start", "end"]) {
+  $(id).oninput = () => {
+    if (recorder && recorder.state === "recording") return;
+    stop();
+    if (Number($("end").value) - Number($("start").value) < 0.5) {
+      if (id === "start") $("start").value = Math.max(0, $("end").value - 0.5);
+      else $("end").value = Number($("start").value) + 0.5;
+    }
+    labels();
+    video.currentTime = Number($(id).value);
+  };
+}
+video.onseeked = () => { if (!playing && ready) draw(); };
+for (const id of ["text", "pos", "filter"]) $(id).oninput = () => { if (!playing) draw(); };
+$("mute").onchange = () => { if (videoGain) videoGain.gain.value = $("mute").checked ? 0 : 1; };
+$("music").onchange = () => {
+  stop();
+  const file = $("music").files[0];
+  if (file) music.src = URL.createObjectURL(file);
+  else music.removeAttribute("src");
+};
+
+$("play").onclick = async () => {
+  if (playing) return stop();
+  try {
+    await setupAudio();
+    $("play").textContent = "■ रोको";
+    await start();
+  } catch (error) {
+    stop();
+    msg.textContent = "वीडियो नहीं चली।";
+  }
+};
+
+$("make").onclick = async () => {
+  stop();
+  if (!window.MediaRecorder || !canvas.captureStream) {
+    msg.textContent = "इसे Chrome में खोलिए।";
+    return;
+  }
+  const controls = document.querySelectorAll("#tools input, #tools select, #tools button, #file");
+  const lock = (on) => controls.forEach((el) => { el.disabled = on; });
+  lock(true);
+  $("save").hidden = true;
+  cancelled = false;
+  msg.textContent = say("वीडियो बन रही है। स्क्रीन बंद मत कीजिए।");
+  try {
+    await setupAudio();
+    await seek(Number($("start").value));
+    draw();
+    const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...recorderOut.stream.getAudioTracks()]);
+    const type = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"]
+      .find((t) => MediaRecorder.isTypeSupported(t));
+    const chunks = [];
+    recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 5000000 });
+    recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      lock(false);
+      if (cancelled) return;
+      const blob = new Blob(chunks, { type: recorder.mimeType });
+      const link = $("save");
+      link.href = URL.createObjectURL(blob);
+      link.download = "shortearn-video." + (blob.type.includes("mp4") ? "mp4" : "webm");
+      link.hidden = false;
+      msg.textContent = say("वीडियो तैयार है। सेव करने का बटन दबाइए।");
+    };
+    recorder.start(500);
+    await start();
+  } catch (error) {
+    cancelled = true;
+    stop();
+    lock(false);
+    msg.textContent = say("वीडियो नहीं बनी। दोबारा कोशिश कीजिए।");
+  }
+};
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && recorder && recorder.state === "recording") {
+    cancelled = true;
+    stop();
+    msg.textContent = "वीडियो रुक गई। दोबारा वीडियो बनाओ दबाइए।";
+  }
+});
+
+function say(text) {
+  if (window.speechSynthesis && !playing) {
+    speechSynthesis.cancel();
+    const voice = new SpeechSynthesisUtterance(tr(text));
+    voice.lang = english ? "en-IN" : "hi-IN";
+    speechSynthesis.speak(voice);
+  }
+  return text;
+}
+$("help").onclick = () => {
+  stop();
+  say("पहले वीडियो चुनिए। फिर शुरू और ख़त्म वाली लाइन खिसकाकर वीडियो काटिए। बोलकर लिखो बटन दबाकर अपनी बात बोलिए। रंग और गाना चुनिए। आख़िर में वीडियो बनाओ दबाइए, फिर वीडियो सेव करो।");
+};
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!Recognition) $("speak").hidden = true;
+$("speak").onclick = () => {
+  stop();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  const listener = new Recognition();
+  listener.lang = english ? "en-IN" : "hi-IN";
+  listener.onstart = () => { $("speak").disabled = true; msg.textContent = "🎤 बोलिए…"; };
+  listener.onresult = (event) => {
+    $("text").value = event.results[0][0].transcript.slice(0, 60);
+    draw();
+    msg.textContent = "लिख दिया ✅";
+  };
+  listener.onerror = (event) => {
+    msg.textContent = say(event.error === "not-allowed" ? "माइक की इजाज़त दीजिए।" : "सुनाई नहीं दिया। दोबारा बोलिए।");
+  };
+  listener.onend = () => { $("speak").disabled = false; };
+  listener.start();
+};
+
+const pairs = [
+  ["← वेबसाइट पर वापस","← Back to website"],["🎬 वीडियो बनाओ","🎬 Make a video"],["🔊 सुनिए: क्या करना है","🔊 Listen: what to do"],
+  ["1. 📁 वीडियो चुनिए","1. 📁 Choose a video"],["▶ देखो","▶ Preview"],["■ रोको","■ Stop"],["2. ✂️ शुरू:","2. ✂️ Start:"],["✂️ ख़त्म:","✂️ End:"],
+  ["3. ✍️ वीडियो पर लिखिए","3. ✍️ Write on the video"],["🎤 बोलकर लिखो","🎤 Speak to write"],["लिखावट कहाँ","Text position"],["ऊपर","Top"],["बीच","Middle"],["नीचे","Bottom"],
+  ["4. 🎨 रंग","4. 🎨 Filter"],["कोई नहीं","None"],["काला-सफ़ेद","Black & White"],["पुराना","Vintage"],["रोशन","Bright"],["चटक रंग","Vivid"],
+  ["5. 🎵 गाना (ज़रूरी नहीं)","5. 🎵 Music (optional)"],["🔇 वीडियो की असली आवाज़ बंद करें","🔇 Mute original sound"],["✅ वीडियो बनाओ","✅ Make video"],["⬇️ वीडियो सेव करो","⬇️ Save video"],
+  ["वीडियो खुल रही है…","Opening video…"],["ये वीडियो नहीं चलेगी। दूसरी वीडियो चुनिए।","This video will not play. Choose another one."],["वीडियो नहीं चली।","The video did not play."],["इसे Chrome में खोलिए।","Please open this in Chrome."],
+  ["वीडियो बन रही है। स्क्रीन बंद मत कीजिए।","Making your video. Keep the screen on."],["वीडियो तैयार है। सेव करने का बटन दबाइए।","Your video is ready. Press the save button."],["वीडियो नहीं बनी। दोबारा कोशिश कीजिए।","Could not make the video. Try again."],["वीडियो रुक गई। दोबारा वीडियो बनाओ दबाइए।","Video stopped. Press Make video again."],
+  ["🎤 बोलिए…","🎤 Speak now…"],["लिख दिया ✅","Written ✅"],["माइक की इजाज़त दीजिए।","Please allow the microphone."],["सुनाई नहीं दिया। दोबारा बोलिए।","Did not hear you. Please speak again."],["अपनी बात","Your text"],
+  ["पहले वीडियो चुनिए। फिर शुरू और ख़त्म वाली लाइन खिसकाकर वीडियो काटिए। बोलकर लिखो बटन दबाकर अपनी बात बोलिए। रंग और गाना चुनिए। आख़िर में वीडियो बनाओ दबाइए, फिर वीडियो सेव करो।","First choose a video. Slide the start and end lines to cut it. Press Speak to write and say your words. Choose a filter and music. Then press Make video, and save it."]
+];
+let english = false;
+try { english = localStorage.getItem("editorLang") === "en"; } catch (e) {}
+function tr(text) {
+  const pair = pairs.find((p) => p.includes(text.trim()));
+  return pair ? text.replace(text.trim(), () => pair[english ? 1 : 0]) : text.replace("सेकंड", "sec").replace("sec", english ? "sec" : "सेकंड");
+}
+function translate(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.parentElement.closest("script")) continue;
+    const next = tr(node.nodeValue);
+    if (next !== node.nodeValue) node.nodeValue = next;
+  }
+}
+const observer = new MutationObserver(() => translate(document.body));
+function applyLanguage() {
+  document.documentElement.lang = english ? "en" : "hi";
+  $("lang").textContent = english ? "हिन्दी" : "English";
+  $("text").placeholder = english ? "Your text" : "अपनी बात";
+  translate(document.body);
+}
+$("lang").onclick = () => {
+  stop();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  english = !english;
+  try { localStorage.setItem("editorLang", english ? "en" : "hi"); } catch (e) {}
+  applyLanguage();
+};
+observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+applyLanguage();
+</script>
+</body>
+</html>
