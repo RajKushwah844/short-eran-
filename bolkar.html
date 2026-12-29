@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>बोलकर वीडियो - ShortEarn</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:460px;padding:16px;background:#090a0b;color:#f4f5ef;font-family:Arial,sans-serif;text-align:center}
+a{color:#d8ff68}
+button,select,.save{display:block;width:100%;margin-top:12px;padding:15px;font-size:18px;font-weight:bold;border-radius:12px;border:1px solid #2a302b}
+button,.save{background:#d8ff68;color:#171d10;text-decoration:none}
+select{background:#111413;color:#f4f5ef}
+button:disabled{opacity:.4}
+[hidden]{display:none!important}
+canvas{display:block;width:100%;max-width:300px;margin:12px auto;border-radius:12px}
+</style>
+</head>
+<body>
+<a href="/">← वेबसाइट पर वापस</a>
+<h1>🎤 बोलकर वीडियो</h1>
+<button id="help" type="button">🔊 सुनिए: क्या करना है</button>
+<canvas id="c" width="720" height="1280"></canvas>
+<select id="scene" aria-label="जगह"><option value="park">🌳 बगीचा</option><option value="night">🌙 रात</option><option value="beach">🏖️ समुद्र</option></select>
+<select id="who" aria-label="कौन"><option value="2">👦👦 दो दोस्त</option><option value="1">👦 एक दोस्त</option></select>
+<button id="rec" type="button">🎤 बोलना शुरू करो</button>
+<button id="play" type="button" disabled>▶ देखो</button>
+<button id="make" type="button" disabled>✅ वीडियो बनाओ</button>
+<p id="msg" role="status"></p>
+<a id="save" class="save" hidden>⬇️ वीडियो सेव करो</a>
+<script>
+const $ = (id) => document.getElementById(id);
+const c = $("c"), g = c.getContext("2d");
+let audio, voice, recorder, source, video, level = 0, busy = false, cancelled = false, timer;
+
+function say(text, aloud) {
+  $("msg").textContent = text;
+  if (aloud && window.speechSynthesis) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "hi-IN";
+    speechSynthesis.speak(u);
+  }
+}
+function circle(x, y, r, color) { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+function friend(x, color, open, t, phase) {
+  const y = 880 + Math.sin(t / 300 + phase) * 8 - open * 40;
+  g.fillStyle = color; g.beginPath(); g.roundRect(x - 90, y, 180, 230, 70); g.fill();
+  g.fillRect(x - 60, y + 210, 40, 80); g.fillRect(x + 20, y + 210, 40, 80);
+  circle(x, y - 100, 130, "#f2c094");
+  g.fillStyle = "#2b1a12"; g.beginPath(); g.arc(x, y - 120, 132, Math.PI, 0); g.fill();
+  const blink = (t + phase * 700) % 3000 < 130;
+  for (const dx of [-45, 45]) blink ? g.fillRect(x + dx - 18, y - 105, 36, 7) : (circle(x + dx, y - 100, 20, "#fff"), circle(x + dx, y - 98, 10, "#111"));
+  g.fillStyle = "#7a1f24"; g.beginPath(); g.ellipse(x, y - 35, 34, 6 + open * 38, 0, 0, 7); g.fill();
+}
+function draw(t = 0) {
+  const s = $("scene").value;
+  g.fillStyle = s === "night" ? "#14204a" : "#8fd3ff"; g.fillRect(0, 0, 720, 1280);
+  circle(580, 190, 80, s === "night" ? "#f5f3d0" : "#ffd83d");
+  if (s === "night") for (let i = 0; i < 40; i++) circle((i * 173) % 720, (i * 97) % 600, 4, "#fff");
+  if (s === "beach") { g.fillStyle = "#1686c4"; g.fillRect(0, 760, 720, 200); }
+  g.fillStyle = s === "beach" ? "#f0d596" : s === "night" ? "#1d4a2c" : "#5cbf4a"; g.fillRect(0, s === "beach" ? 940 : 880, 720, 400);
+  if (s === "park") for (const x of [80, 650]) { g.fillStyle = "#7b4a22"; g.fillRect(x - 20, 650, 40, 250); circle(x, 620, 110, "#2f8f3a"); }
+  const open = Math.min(1, level * 7);
+  if ($("who").value === "1") friend(360, "#ff7043", open, t, 0);
+  else {
+    // dono baari-baari se bolte hain
+    const first = Math.floor(t / 4000) % 2 === 0;
+    friend(205, "#ff7043", first ? open : 0, t, 0);
+    friend(515, "#7e57c2", first ? 0 : open, t, 2);
+  }
+}
+function lock(on) {
+  busy = on;
+  for (const id of ["rec", "scene", "who", "help"]) $(id).disabled = on;
+  for (const id of ["play", "make"]) $(id).disabled = on || !voice;
+}
+
+$("rec").onclick = async () => {
+  if (recorder && recorder.state === "recording") return recorder.stop();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  try {
+    audio = audio || new AudioContext();
+    await audio.resume();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    recorder.onstop = async () => {
+      clearTimeout(timer);
+      stream.getTracks().forEach((track) => track.stop());
+      $("rec").textContent = "🎤 दोबारा बोलो";
+      try {
+        voice = await audio.decodeAudioData(await new Blob(chunks).arrayBuffer());
+        lock(false);
+        say("आवाज़ रिकॉर्ड हो गई। अब वीडियो बनाओ दबाइए।", true);
+      } catch (e) { lock(false); say("आवाज़ रिकॉर्ड नहीं हुई। दोबारा बोलिए।", true); }
+    };
+    lock(true);
+    $("rec").disabled = false;
+    $("save").hidden = true;
+    recorder.start();
+    timer = setTimeout(() => recorder.state === "recording" && recorder.stop(), 120000);
+    $("rec").textContent = "⏹ बोलना बंद करो";
+    say("बोलिए… (ज़्यादा से ज़्यादा 2 मिनट)");
+  } catch (e) { lock(false); say("माइक की इजाज़त दीजिए।", true); }
+};
+
+async function run(save) {
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  await audio.resume();
+  cancelled = false;
+  lock(true);
+  $("save").hidden = true;
+  const analyser = audio.createAnalyser();
+  const samples = new Uint8Array(analyser.fftSize);
+  source = audio.createBufferSource();
+  source.buffer = voice;
+  source.connect(analyser);
+  analyser.connect(audio.destination);
+  if (save) {
+    const out = audio.createMediaStreamDestination();
+    analyser.connect(out);
+    const stream = new MediaStream([...c.captureStream(30).getVideoTracks(), ...out.stream.getAudioTracks()]);
+    const type = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm"].find((x) => MediaRecorder.isTypeSupported(x));
+    const chunks = [];
+    video = new MediaRecorder(stream, { mimeType: type });
+    video.ondataavailable = (e) => chunks.push(e.data);
+    video.onstop = () => {
+      lock(false);
+      if (cancelled) return say("वीडियो रुक गई। दोबारा वीडियो बनाओ दबाइए।");
+      const blob = new Blob(chunks, { type: video.mimeType });
+      $("save").href = URL.createObjectURL(blob);
+      $("save").download = "meri-video." + (blob.type.includes("mp4") ? "mp4" : "webm");
+      $("save").hidden = false;
+      say("वीडियो तैयार है। सेव करने का बटन दबाइए।", true);
+    };
+    video.start(500);
+    say("वीडियो बन रही है। स्क्रीन बंद मत कीजिए।");
+  }
+  let playing = true;
+  const start = performance.now();
+  (function frame() {
+    if (!playing) return;
+    analyser.getByteTimeDomainData(samples);
+    level = Math.sqrt(samples.reduce((sum, v) => sum + ((v - 128) / 128) ** 2, 0) / samples.length);
+    draw(performance.now() - start);
+    requestAnimationFrame(frame);
+  })();
+  source.onended = () => {
+    playing = false;
+    level = 0;
+    draw();
+    if (save) video.stop(); else { lock(false); say(""); }
+  };
+  source.start();
+}
+$("play").onclick = () => run(false);
+$("make").onclick = () => run(true);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden || !busy) return;
+  cancelled = true;
+  if (recorder && recorder.state === "recording") recorder.stop();
+  else if (source) source.stop();
+});
+$("scene").onchange = $("who").onchange = () => draw();
+$("help").onclick = () => say("पहले जगह और दोस्त चुनिए। फिर बोलना शुरू करो दबाकर अपनी कहानी बोलिए। बोलना बंद करो दबाइए। फिर वीडियो बनाओ, और आख़िर में वीडियो सेव करो दबाइए।", true);
+draw();
+</script>
+</body>
+</html>
